@@ -1,0 +1,14 @@
+# Cache, local config & user ebooks (never commit PDFs or local paths)
+cache/
+config.json
+*.pdf
+*.epub
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.spec
+.DS_Store
+Thumbs.db

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibliotheca — Perpustakaan Klasik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <!-- =========================================================
+       DESKTOP SPLIT-PANE LIBRARY APPLICATION
+  ========================================================= -->
+  <div id="app-shell" class="app-shell">
+    <!-- Left Walnut Library Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Perpustakaan">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Bibliotheca</span>
+          <span class="brand-caption">Ruang Baca Pribadi</span>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-section">
+          <div class="nav-label">Koleksi</div>
+          <button class="nav-item active" data-lang="all">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="nav-text">Semua Buku</span>
+            <span class="nav-count" id="count-all">0</span>
+          </button>
+          <button class="nav-item" data-lang="id">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>
+            <span class="nav-text">Bahasa Indonesia</span>
+            <span class="nav-count" id="count-id">0</span>
+          </button>
+          <button class="nav-item" data-lang="en">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1"/><path d="M22 22l-5-10-5 10M14 18h6"/></svg>
+            <span class="nav-text">Bahasa Inggris</span>
+            <span class="nav-count" id="count-en">0</span>
+          </button>
+          <button class="nav-item" data-lang="reading">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="nav-text">Sedang Dibaca</span>
+            <span class="nav-count" id="count-reading">0</span>
+          </button>
+          <button class="nav-item" data-lang="favorites">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-text">Favorit</span>
+            <span class="nav-count" id="count-fav">0</span>
+          </button>
+        </div>
+
+        <div class="nav-divider"></div>
+
+        <div class="nav-section">
+          <div class="nav-label">Rak Kategori</div>
+          <div id="sidebar-categories" class="cat-nav-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-choose-folder" class="sidebar-action-btn" title="Pilih folder koleksi buku lokal">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Ganti Folder</span>
+        </button>
+        <button id="btn-rescan" class="sidebar-action-btn" title="Pindai ulang folder koleksi">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Pindai</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Reading Room Workspace -->
+    <div class="workspace">
+      <!-- Slim 56px Top Utility Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="icon-btn" title="Sembunyikan/Tampilkan Sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div class="search-field">
+            <svg class="search-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-input" placeholder="Cari judul, penulis, tema, atau sinopsis... (/)" autocomplete="off" />
+            <button id="search-clear" class="search-clear hidden" aria-label="Hapus pencarian">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="results-summary" class="results-counter">Memuat...</span>
+          <select id="sort-select" class="quiet-select" aria-label="Urutkan buku">
+            <option value="category">Rak &amp; Judul</option>
+            <option value="title">Judul A–Z</option>
+            <option value="author">Penulis A–Z</option>
+            <option value="reading-order">Ringan → Berat</option>
+            <option value="year-desc">Terbaru</option>
+            <option value="year-asc">Terlama</option>
+            <option value="recent">Terakhir Dibaca</option>
+          </select>
+          <div class="segmented-control" role="group" aria-label="Mode Tampilan">
+            <button class="seg-btn active" data-view="shelf" title="Tampilan Rak Buku">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+            <button class="seg-btn" data-view="list" title="Tampilan Katalog Daftar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Library Hall -->
+      <main id="library-scroll" class="library-scroll">
+        <!-- Continue Reading Strip -->
+        <section id="continue-section" class="continue-section hidden">
+          <div class="section-bar">
+            <h2>Lanjutkan Membaca</h2>
+          </div>
+          <div id="continue-strip" class="continue-strip"></div>
+        </section>
+
+        <!-- Bookshelves / Catalog Container -->
+        <div id="books-container" class="books-container"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       EDITORIAL RIGHT-SIDE SLIDE-OVER BOOK SHEET
+  ========================================================= -->
+  <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+  <aside id="book-sheet" class="book-sheet hidden" role="dialog" aria-modal="true" aria-label="Detail Buku">
+    <div class="sheet-header">
+      <span id="sheet-kicker" class="sheet-kicker">Rak 01</span>
+      <button id="sheet-close" class="sheet-close-btn" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="sheet-hero">
+        <div id="sheet-cover" class="sheet-cover-frame"></div>
+        <div class="sheet-hero-info">
+          <div id="sheet-badges" class="sheet-badges"></div>
+          <h2 id="sheet-title" class="sheet-title"></h2>
+          <p id="sheet-author" class="sheet-author"></p>
+          <div id="sheet-specs" class="sheet-specs"></div>
+          <div class="sheet-cta-row">
+            <button id="sheet-open-btn" class="primary-read-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span id="sheet-open-label">Buka di Meja Baca</span>
+            </button>
+            <button id="sheet-fav-btn" class="secondary-sheet-btn" title="Favorit">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sheet-progress-box" class="sheet-progress hidden">
+        <div class="sheet-progress-head">
+          <span id="sheet-progress-text"></span>
+          <button id="sheet-reset-progress" class="text-action-btn">Mulai dari Hal. 1</button>
+        </div>
+        <div class="sheet-progress-bar"><div id="sheet-progress-fill" class="sheet-progress-fill"></div></div>
+      </div>
+
+      <div id="sheet-themes" class="sheet-themes hidden"></div>
+
+      <section id="sheet-syn-section" class="sheet-editorial-block hidden">
+        <h3>Sinopsis</h3>
+        <p id="sheet-synopsis" class="sheet-synopsis-text"></p>
+      </section>
+
+      <section id="sheet-why-section" class="sheet-note-block why hidden">
+        <h4>Mengapa Layak Dibaca</h4>
+        <p id="sheet-why"></p>
+      </section>
+
+      <section id="sheet-compare-section" class="sheet-note-block compare hidden">
+        <h4>Perbandingan &amp; Konteks</h4>
+        <p id="sheet-compare"></p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       FULL-SIZE WALNUT DESK 3D PAPER FLIPBOOK READER
+  ========================================================= -->
+  <div id="reader-overlay" class="desk-overlay hidden" role="dialog" aria-modal="true" aria-label="Meja Baca Buku">
+    <div class="desk-lamp-light" aria-hidden="true"></div>
+
+    <!-- Floating Translucent Top HUD (Auto-hides softly while reading) -->
+    <header id="reader-topbar" class="reader-hud reader-topbar">
+      <div class="hud-left">
+        <button id="reader-back" class="hud-btn" title="Kembali ke Rak (Esc)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Rak</span>
+        </button>
+        <div class="hud-book-title">
+          <span id="reader-title">Judul Buku</span>
+          <span id="reader-author" class="hud-book-author">Penulis</span>
+        </div>
+      </div>
+
+      <div class="hud-tools">
+        <button id="btn-layout" class="hud-btn" title="Ganti 2 Halaman / 1 Halaman Besar">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span id="layout-label">2 Halaman</span>
+        </button>
+        <button id="btn-tone" class="hud-btn" title="Nada warna kertas">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          <span id="tone-label">Krem Klasik</span>
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Suara membalik kertas">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="sound-label">Suara</span>
+        </button>
+        <button id="btn-bookmark" class="hud-btn" title="Tandai halaman ini (B)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span id="bookmark-label">Tandai</span>
+        </button>
+        <button id="btn-bookmarks-list" class="hud-btn" title="Daftar penanda halaman">
+          <span id="bookmarks-count">0</span>
+        </button>
+        <button id="btn-pin-hud" class="hud-btn" title="Sematkan / Sembunyikan otomatis bilah baca">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button id="btn-fullscreen" class="hud-btn" title="Layar Penuh (F)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bookmarks Popover -->
+    <aside id="bookmarks-popover" class="bookmarks-popover hidden">
+      <div class="popover-head">
+        <h3>Penanda Halaman</h3>
+        <button id="bookmarks-close" class="popover-close" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="bookmarks-items" class="bookmarks-items"></div>
+    </aside>
+
+    <!-- Full-Viewport Spacious Wooden Desk Book Stage -->
+    <main id="desk-viewport" class="desk-viewport">
+      <div id="reader-loader" class="reader-loader">
+        <div class="desk-spinner"></div>
+        <p id="loader-text">Membuka buku di atas meja baca...</p>
+      </div>
+
+      <div id="book-pan-layer" class="book-pan-layer hidden">
+        <div id="book-stage" class="book-stage">
+          <div id="book-casing" class="book-casing">
+            <div class="paper-stack paper-stack-left" aria-hidden="true"></div>
+            <div class="paper-stack paper-stack-right" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+            <div id="flipbook-mount" class="flipbook-mount"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Discreet Desk Side Flip Triggers -->
+      <button id="desk-prev-arrow" class="desk-edge-btn desk-prev" aria-label="Halaman Sebelumnya" title="Halaman Sebelumnya (←)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button id="desk-next-arrow" class="desk-edge-btn desk-next" aria-label="Halaman Berikutnya" title="Halaman Berikutnya (→)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </main>
+
+    <!-- Floating Translucent Bottom HUD -->
+    <footer id="reader-bottombar" class="reader-hud reader-bottombar">
+      <div class="hud-nav">
+        <button id="btn-first-page" class="hud-icon-btn" title="Halaman Pertama">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+        </button>
+        <button id="btn-prev-page" class="hud-icon-btn" title="Sebelumnya (←)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="page-jump">
+          <input type="number" id="page-input" min="1" value="1" aria-label="Nomor Halaman" />
+          <span class="page-sep">/</span>
+          <span id="page-total">1</span>
+        </div>
+        <button id="btn-next-page" class="hud-icon-btn" title="Berikutnya (→)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button id="btn-last-page" class="hud-icon-btn" title="Halaman Terakhir">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+        </button>
+      </div>
+
+      <div class="hud-slider">
+        <input type="range" id="page-slider" min="1" max="1" value="1" aria-label="Geser Halaman" />
+      </div>
+
+      <div class="hud-zoom">
+        <button id="btn-zoom-out" class="hud-icon-btn" title="Perkecil (-)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="btn-zoom-reset" class="hud-zoom-val" title="Reset Zoom (0)">100%</button>
+        <button id="btn-zoom-in" class="hud-icon-btn" title="Perbesar (+)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Offline Bundled Engines -->
+  <script src="/static/vendor/pdf.min.js"></script>
+  <script src="/static/vendor/page-flip.browser.js"></script>
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
