@@ -13,8 +13,10 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import os
 import re
 import socket
+import sys
 import threading
 import urllib.parse
 import webbrowser
@@ -29,11 +31,20 @@ try:
 except Exception:
     HAS_COVER_RENDERER = False
 
-APP_DIR = Path(__file__).resolve().parent
-STATIC_DIR = APP_DIR / "static"
-CACHE_COVERS_DIR = APP_DIR / "cache" / "covers"
-SYNOPSES_FILE = APP_DIR / "synopses.json"
-CONFIG_FILE = APP_DIR / "config.json"
+IS_FROZEN = getattr(sys, "frozen", False)
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+APP_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else Path(__file__).resolve().parent
+STATIC_DIR = BUNDLE_DIR / "static"
+SYNOPSES_FILE = BUNDLE_DIR / "synopses.json"
+
+if IS_FROZEN:
+    _local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")) / "Bibliotheca"
+    DATA_DIR = _local_app
+else:
+    DATA_DIR = APP_DIR
+
+CACHE_COVERS_DIR = DATA_DIR / "cache" / "covers"
+CONFIG_FILE = DATA_DIR / "config.json"
 
 LANG_DIRS = [
     ("id", "Bahasa Indonesia", "Bahasa-Indonesia"),
@@ -67,6 +78,10 @@ def get_library_root() -> Path:
                 return Path(custom)
         except Exception:
             pass
+    # Search current & up to 3 parent folders for structured library directories
+    for candidate in [APP_DIR, APP_DIR.parent, APP_DIR.parent.parent, APP_DIR.parent.parent.parent]:
+        if any((candidate / folder).is_dir() for _, _, folder in LANG_DIRS):
+            return candidate
     return APP_DIR.parent
 
 
@@ -74,6 +89,7 @@ def set_library_root(new_path: str) -> Path:
     p = Path(new_path).resolve()
     if not p.is_dir():
         raise ValueError(f"Folder tidak ditemukan: {new_path}")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     cfg = {}
     if CONFIG_FILE.is_file():
         try:
@@ -173,6 +189,10 @@ def ensure_cover_image(book_id: str, pdf_path: Path) -> Path | None:
     out_path = CACHE_COVERS_DIR / f"{book_id}.jpg"
     if out_path.is_file() and out_path.stat().st_size > 1000:
         return out_path
+    # Reuse sibling dev cover cache if present
+    alt_cache = get_library_root() / "perpustakaan" / "cache" / "covers" / f"{book_id}.jpg"
+    if alt_cache.is_file() and alt_cache.stat().st_size > 1000:
+        return alt_cache
     if not HAS_COVER_RENDERER or book_id in FAILED_COVERS:
         return None
 

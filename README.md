@@ -22,7 +22,17 @@ cd bibliotheca-desktop
 pip install -r requirements.txt
 ```
 
-### Jalankan Sebagai Aplikasi Desktop Native
+### Jalankan Sebagai Aplikasi Desktop Standalone (Windows `.exe`)
+Anda dapat langsung mengunduh arsip **`Bibliotheca-Windows-x64.zip`** dari halaman [Releases](https://github.com/AedilAnsyah/bibliotheca-desktop/releases), ekstrak, lalu jalankan **`Bibliotheca.exe`** (tidak perlu instalasi Python).
+
+Untuk mem-build sendiri `Bibliotheca.exe` dari source:
+```bash
+pip install -r requirements.txt pyinstaller
+python build_windows.py
+```
+Hasil build tersedia di `dist/Bibliotheca/Bibliotheca.exe`.
+
+### Jalankan dari Source (Mode Pengembangan)
 ```bash
 python desktop_app.py
 ```
